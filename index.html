@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Digital Store</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:radial-gradient(circle at 50% 0,#261b0b,#0b0a08 65%);background-color:#0b0a08;color:#fff;min-height:100vh;padding-bottom:90px}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand-name{font-weight:700;font-size:16px;color:#fbbf24}
+.user-panel{display:flex;align-items:center;gap:8px;background:#17140f;border:1px solid #2e2618;padding:5px 8px;border-radius:20px}
+.avatar{width:26px;height:26px;border-radius:50%;background:#332a1d;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fbbf24}
+.user-name{font-size:12px;font-weight:600;max-width:75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-tag{font-size:10px;color:#8c7b65}
+.balance{background:#241d11;border:1px solid #45351a;color:#fbbf24;font-size:11px;font-weight:700;padding:4px 8px;border-radius:12px}
+.tab{display:none}.tab.active{display:block}
+.title{font-size:17px;font-weight:700;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#15120d;border:1px solid #2b2316;border-radius:16px;padding:20px 12px;text-align:center;cursor:pointer}
+.card:active{transform:scale(.96);border-color:#d97706}
+.icon-box{width:44px;height:44px;border-radius:12px;background:#211b11;border:1px solid #382c19;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px}
+.c-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.c-count{font-size:11px;color:#b48a4e}
+.wheel-box{display:flex;flex-direction:column;align-items:center;padding-top:10px}
+.wheel-wrap{position:relative;width:240px;height:240px;margin-bottom:24px}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #fbbf24;z-index:10}
+.wheel{width:100%;height:100%;border-radius:50%;border:5px solid #45351a;transition:transform 4s cubic-bezier(.17,.67,.12,.99);background:conic-gradient(#f59e0b 0 45deg,#ea580c 45deg 90deg,#b45309 90deg 135deg,#78350f 135deg 180deg,#451a03 180deg 225deg,#ea580c 225deg 270deg,#d97706 270deg 315deg,#92400e 315deg 360deg)}
+.center-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#17140f;border:3px solid #fbbf24;display:flex;align-items:center;justify-content:center;font-size:18px}
+.btn{background:linear-gradient(90deg,#f59e0b,#ea580c);color:#110d08;border:none;padding:12px 36px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}
+.rev{background:#14110c;border:1px solid #2b2316;border-radius:14px;padding:14px;margin-bottom:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0f0d0a;border-top:1px solid #261f14;padding:10px 16px}
+.nav-in{max-width:480px;margin:0 auto;display:flex;gap:8px}
+.nav-btn{flex:1;text-align:center;padding:8px 4px;border-radius:12px;color:#786b59;font-size:11px;cursor:pointer}
+.nav-btn.active{flex:1.5;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#110d08;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.m-box{background:#14110c;border-top:1px solid #382c19;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px}
+.p-row{display:flex;justify-content:space-between;align-items:center;background:#1c1811;border:1px solid #2e2517;padding:12px;border-radius:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand"><div class="brand-logo">🎮</div><div class="brand-name">Digital Shop</div></div>
+    <div class="user-panel">
+      <div class="avatar" id="av">U</div>
+      <div><div class="user-name" id="uName">Пользователь</div><div class="user-tag" id="uTag">@username</div></div>
+      <div class="balance">💰 0 ₽</div>
+    </div>
+  </div>
+
+  <div id="t-products" class="tab active"><div class="grid" id="grid"></div></div>
+  <div id="t-cases" class="tab"><div class="title">🎁 Кейсы</div><p style="text-align:center;color:#786b59;padding:60px 0">📦 Кейсов пока нет</p></div>
+  <div id="t-wheel" class="tab">
+    <div class="wheel-box">
+      <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"></div><div class="center-dot">🎯</div></div>
+      <button class="btn" id="spinBtn">🎡 Крутить!</button>
+      <p id="wStat" style="margin-top:12px;font-size:13px;color:#b48a4e">❄️ Готово к вращению!</p>
+    </div>
+  </div>
+  <div id="t-reviews" class="tab">
+    <div class="title">⭐ Отзывы</div>
+    <div class="rev"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>alex_design</b><span style="color:#fbbf24">★★★★★</span></div><p style="font-size:13px;color:#d1d5db">Отличный набор шаблонов, всё пришло моментально.</p></div>
+    <div class="rev"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>rony_dev</b><span style="color:#fbbf24">★★★★☆</span></div><p style="font-size:13px;color:#d1d5db">Хороший гайд, всё понятно и по делу.</p></div>
+  </div>
+</div>
+
+<div class="nav"><div class="nav-in">
+  <div class="nav-btn active" data-t="products">🛍️<br>Товары</div>
+  <div class="nav-btn" data-t="cases">📦<br>Кейсы</div>
+  <div class="nav-btn" data-t="wheel">🎡<br>Колесо</div>
+  <div class="nav-btn" data-t="reviews">⭐<br>Отзывы</div>
+</div></div>
+
+<div class="modal" id="modal"><div class="m-box">
+  <div style="display:flex;justify-content:space-between;margin-bottom:16px"><b id="mTitle" style="color:#fbbf24"></b><span id="closeM" style="cursor:pointer">✕</span></div>
+  <div id="mList"></div>
+</div></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();tg.setHeaderColor('#0b0a08');const u=tg.initDataUnsafe?.user;if(u){document.getElementById('uName').textContent=u.first_name||'User';document.getElementById('uTag').textContent=u.username?'@'+u.username:'ID:'+u.id;document.getElementById('av').textContent=(u.first_name||'U')[0].toUpperCase();}}
+
+const data = [
+  {t:'Архив',items:[{n:'Архив с фулом',p:'800 ₽'},{n:'архив только с ратками',p:'400 ₽'}]},
+  {t:'Осинкс',items:[{n:'фул пак',p:'1200 ₽'}]},
+  {t:'Курсы и гайды',items:[{n:'фул гайды',p:'400 ₽'},{n:'гайд+обучение на все',p:'650 ₽'}]},
+  {t:'Бомбер',items:[{n:'Бомбер',p:'200 ₽'}]},
+  {t:'пак+приколы',items:[{n:'приколы+винлокер+майнер',p:'300 ₽'}]}
+];
+
+const grid = document.getElementById('grid');
+data.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `<div class="icon-box">📁</div><div class="c-title">${c.t}</div><div class="c-count">${c.items.length} шт.</div>`;
+  d.onclick = () => {
+    document.getElementById('mTitle').textContent = c.t;
+    const list = document.getElementById('mList');
+    list.innerHTML = c.items.length ? '' : '<p style="text-align:center;color:#786b59;padding:20px">Пусто</p>';
+    c.items.forEach(i => {
+      const r = document.createElement('div');
+      r.className = 'p-row';
+      r.innerHTML = `<div><b>${i.n}</b><div style="font-size:12px;color:#fbbf24">${i.p}</div></div>`;
+      const b = document.createElement('button');
+      b.className = 'btn'; b.style.padding = '8px 14px'; b.style.fontSize = '12px'; b.textContent = 'Купить';
+      b.onclick = () => tg ? tg.sendData(JSON.stringify({product:i.n,price:i.p})) : alert('Выбрано: '+i.n);
+      r.appendChild(b); list.appendChild(r);
+    });
+    document.getElementById('modal').classList.add('open');
+  };
+  grid.appendChild(d);
+});
+
+document.getElementById('closeM').onclick = () => document.getElementById('modal').classList.remove('open');
+document.getElementById('modal').onclick = e => { if(e.target.id==='modal') e.target.classList.remove('open'); };
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('t-' + btn.dataset.t).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+
+let rot = 0; const prizes = ['10%','20%','15%','10%','30%','25%','20%','15%'];
+document.getElementById('spinBtn').onclick = function() {
+  this.disabled = true; document.getElementById('wStat').textContent = '🎲 Вращается...';
+  rot += 1800 + Math.floor(Math.random()*360);
+  document.getElementById('wheel').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => {
+    const idx = Math.floor(((360 - (rot%360))%360)/45);
+    document.getElementById('wStat').textContent = `🎉 Выигрыш: скидка ${prizes[idx]}!`;
+    this.disabled = false;
+  }, 4000);
+};
+</script>
+</body>
+</html>
+
